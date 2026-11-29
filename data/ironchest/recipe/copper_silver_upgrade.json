@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:ingots/silver",
+    "s": "#c:ingots/copper"
+  },
+  "pattern": [
+    "mmm",
+    "msm",
+    "mmm"
+  ],
+  "result": {
+    "id": "ironchest:copper_silver_upgrade"
+  }
+}

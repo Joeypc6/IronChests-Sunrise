@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:ingots/iron",
+    "s": "#c:ingots/copper",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "mGm",
+    "GsG",
+    "mGm"
+  ],
+  "result": {
+    "id": "ironchest:copper_iron_upgrade"
+  }
+}

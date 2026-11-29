@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "ironchest:item/steel_chest",
+    "model": {
+      "type": "ironchest:chest",
+      "texture": "ironchest:block/chest/silverchest"
+    }
+  }
+}

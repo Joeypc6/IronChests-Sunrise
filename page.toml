@@ -1,0 +1,23 @@
+summary = "Bigger chests in eleven tiers, in-place upgrades, and a crystal chest that shows what's inside."
+description = """
+Iron Chests: bigger chests, in tiers, each holding more than the last. An upgrade turns a chest into the next tier where it stands, contents and all.
+
+A port of [Iron Chests](https://github.com/GTNewHorizons/ironchest) (cpw; GT: New Horizons' 1.7.10 fork, version 7.0) to [Sunrise](https://playsunrise.net) (Minecraft Java 26.3). One native mod on Sunrise's mod API: the code is a rewrite of the Java mod; the textures and language files are the original mod's. GPL-3.0, as the original; see `LICENSE` and `NOTICE`.
+
+What it has:
+
+- Eleven chests: Copper (45 slots), Iron (54), Steel and Silver (72), Gold (81), Diamond, Crystal and Obsidian (108), Netherite and Dark Steel (135), and the DirtChest 9000 (one stack of dirt, with its guide book).
+- Each with its own screen, sized to fit, as in Java.
+- Seventeen upgrades: use one on a chest (or a vanilla chest, for the wood ones) and it becomes the next tier in place, keeping its contents and facing.
+- The crystal chest shows its eight biggest stacks inside it (turning as in the original with `transparentRenderSpin = true`).
+- Obsidian and Netherite chests are blast proof.
+- The chest's lid opens while anyone has it open, with the chest's sounds; a solid block or a sitting cat on top keeps it shut.
+- Hoppers, pipes and comparators work with every chest.
+- The Java mod's recipes; steel, silver and dark steel come from other mods (`c:ingots/steel`, `c:ingots/silver`, `c:ingots/dark_steel`).
+- The Java mod's options in `config/ironchest.toml`.
+- Optional: with the `guideme` library, W over a chest opens its guide (English, German).
+"""
+authors = ["Sunrise port: Joeypc6", "cpw", "Alkalus", "GTNewHorizons"]
+homepage = "https://github.com/Joeypc6/IronChests-Sunrise"
+issues = "https://github.com/Joeypc6/IronChests-Sunrise/issues"
+categories = ["storage"]

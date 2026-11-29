@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ironchest:block/netherite_chest"
+    },
+    "facing=south": {
+      "model": "ironchest:block/netherite_chest"
+    },
+    "facing=west": {
+      "model": "ironchest:block/netherite_chest"
+    },
+    "facing=east": {
+      "model": "ironchest:block/netherite_chest"
+    }
+  }
+}

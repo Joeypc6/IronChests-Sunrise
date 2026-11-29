@@ -1,0 +1,16 @@
+{
+  DataVersion: 4325,
+  size: [3, 2, 1],
+  palette: [
+    {Name:"minecraft:hopper",Properties:{facing:"down"}},
+    {Name:"ironchest:iron_chest",Properties:{facing:"south"}},
+    {Name:"minecraft:comparator",Properties:{facing:"west"}},
+    {Name:"minecraft:redstone_wire"}
+  ],
+  blocks: [
+    {pos:[0,1,0],state:0},
+    {pos:[0,0,0],state:1},
+    {pos:[1,0,0],state:2},
+    {pos:[2,0,0],state:3}
+  ]
+}

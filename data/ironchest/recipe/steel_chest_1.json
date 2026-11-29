@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:ingots/steel",
+    "P": "ironchest:copperchest"
+  },
+  "pattern": [
+    "mmm",
+    "mPm",
+    "mmm"
+  ],
+  "result": {
+    "id": "ironchest:steel_chest"
+  }
+}

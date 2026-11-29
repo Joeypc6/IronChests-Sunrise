@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:gems/diamond",
+    "G": "#c:glass_blocks",
+    "P": "ironchest:steel_chest"
+  },
+  "pattern": [
+    "GGG",
+    "GPG",
+    "mmm"
+  ],
+  "result": {
+    "id": "ironchest:diamond_chest"
+  }
+}

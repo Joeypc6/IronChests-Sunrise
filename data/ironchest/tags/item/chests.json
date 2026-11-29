@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "ironchest:iron_chest",
+    "ironchest:gold_chest",
+    "ironchest:diamond_chest",
+    "ironchest:copperchest",
+    "ironchest:steel_chest",
+    "ironchest:crystal_chest",
+    "ironchest:obsidian_chest",
+    "ironchest:dirt_chest",
+    "ironchest:netherite_chest",
+    "ironchest:dark_steel_chest",
+    "ironchest:silver_chest"
+  ]
+}

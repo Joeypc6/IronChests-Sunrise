@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ironchest:item/obsidian_dark_steel_upgrade"
+  }
+}

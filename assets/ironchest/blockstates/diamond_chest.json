@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ironchest:block/diamond_chest"
+    },
+    "facing=south": {
+      "model": "ironchest:block/diamond_chest"
+    },
+    "facing=west": {
+      "model": "ironchest:block/diamond_chest"
+    },
+    "facing=east": {
+      "model": "ironchest:block/diamond_chest"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:ingots/dark_steel",
+    "O": "minecraft:obsidian",
+    "P": "ironchest:crystal_chest"
+  },
+  "pattern": [
+    "OOO",
+    "mPm",
+    "OOO"
+  ],
+  "result": {
+    "id": "ironchest:dark_steel_chest"
+  }
+}

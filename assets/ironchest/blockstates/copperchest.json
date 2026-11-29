@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ironchest:block/copperchest"
+    },
+    "facing=south": {
+      "model": "ironchest:block/copperchest"
+    },
+    "facing=west": {
+      "model": "ironchest:block/copperchest"
+    },
+    "facing=east": {
+      "model": "ironchest:block/copperchest"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:ingots/netherite",
+    "O": "minecraft:obsidian",
+    "P": "ironchest:obsidian_chest"
+  },
+  "pattern": [
+    "OOO",
+    "mPm",
+    "OOO"
+  ],
+  "result": {
+    "id": "ironchest:netherite_chest"
+  }
+}

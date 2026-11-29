@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:ingots/iron",
+    "G": "#c:glass_blocks",
+    "P": "ironchest:copperchest"
+  },
+  "pattern": [
+    "mGm",
+    "GPG",
+    "mGm"
+  ],
+  "result": {
+    "id": "ironchest:iron_chest"
+  }
+}

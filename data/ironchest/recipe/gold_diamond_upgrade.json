@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:gems/diamond",
+    "s": "#c:ingots/gold",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "GGG",
+    "msm",
+    "GGG"
+  ],
+  "result": {
+    "id": "ironchest:gold_diamond_upgrade"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:ingots/gold",
+    "s": "#c:ingots/silver",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "mGm",
+    "GsG",
+    "mGm"
+  ],
+  "result": {
+    "id": "ironchest:silver_gold_upgrade"
+  }
+}

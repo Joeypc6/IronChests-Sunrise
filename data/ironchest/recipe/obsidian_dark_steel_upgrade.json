@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": "#c:ingots/dark_steel",
+    "s": "minecraft:obsidian",
+    "O": "minecraft:obsidian"
+  },
+  "pattern": [
+    "OOO",
+    "msm",
+    "OOO"
+  ],
+  "result": {
+    "id": "ironchest:obsidian_dark_steel_upgrade"
+  }
+}
