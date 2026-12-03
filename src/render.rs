@@ -244,7 +244,12 @@ struct ChestItem {
 impl SpecialModelRenderer for ChestItem {
     type Argument = ();
 
-    fn extract_argument(&self, _host: &dyn ClientHost, _stack: &SpecialModelStack<'_>) {}
+    fn extract_argument(
+        &self,
+        _host: &dyn ClientHost,
+        _stack: &SpecialModelStack<'_>,
+        _context: &SpecialModelContext,
+    ) {}
 
     fn submit(&self, _: &(), _context: &SpecialModelContext, collector: &mut SpecialModelCollector<'_>) -> Result<(), String> {
         collector.submit_model(&self.geometry, SpecialModelTints::Untinted, SpecialModelSubmitOptions::default())
