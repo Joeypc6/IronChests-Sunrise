@@ -1,5 +1,17 @@
 # Iron Chests for Sunrise
 
+![Iron Chests icon](icon.png)
+
+![Eleven chest tiers with their slot counts, using real Sunrise captures](docs/images/chest-tiers.png)
+
+![All eleven chests lined up in the Sunrise display world](docs/images/chest-lineup.jpg)
+
+![Crystal Chest close-up with stored items visible through the case](docs/images/crystal-chest.jpg)
+
+**7.0.0-alpha.1** targets Sunrise Dev `dev-2026-12-02-814d486` on Minecraft 26.3.
+See [alpha notes](CHANGELOG.md) for the test results, provisional performance measurements
+and compatibility gaps.
+
 Bigger chests, in tiers, for [Sunrise](https://playsunrise.net) (Minecraft Java 26.3). Each holds more than the last,
 and an upgrade turns a chest into the next tier where it stands, contents and all. The crystal chest shows what's
 inside.
@@ -31,10 +43,10 @@ the original. See `LICENSE` and `NOTICE`.
 - Hoppers, pipes and comparators work with every chest.
 - The original's recipes.
 - Options in `config/ironchest.toml`: `ocelotsBlockChests`, `transparentRenderInside`, `transparentRenderDistance`,
-  `blocklistUpgrades` (as the original), and `transparentRenderSpin` (the crystal chest's stacks turn as in the
-  original; off by default, as turning costs more with many crystal chests in view until sunrise-org/sunrise#7381
-  is fixed).
-- With the optional `guideme` library, W over a chest opens its guide page (English, German).
+  `blocklistUpgrades` (as the original), and `transparentRenderSpin`. The displayed crystal-chest
+  stacks stay still by default, and turning is opt-in pending a current-build rotation benchmark.
+- English and German W-guide pages are included. W access requires a GuideME build compatible
+  with Dev 814d486. Published GuideME 0.1.5 does not fit this build.
 
 Differences from the original: every tier is always registered (the original's enable switches don't apply), and the
 copper chest's id is `ironchest:copperchest`.

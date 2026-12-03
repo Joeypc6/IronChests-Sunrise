@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Iron Chests for Sunrise Dev 814d486 adds eleven chest tiers, seventeen upgrades and transparent Crystal Chests.">
+  <meta property="og:image" content="https://joeypc6.github.io/IronChests-Sunrise/images/chest-tiers.png">
+  <link rel="icon" type="image/png" href="images/icon.png">
+  <title>Iron Chests for Sunrise</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #16191f;
+      color: #f4eee7;
+      --muted: #c1c3ca;
+      --copper: #ffbf87;
+      --line: #50515b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.55; }
+    a { color: var(--copper); text-underline-offset: .19em; }
+    a:focus-visible { outline: 2px solid #9deeff; outline-offset: .25em; }
+    img { display: block; max-width: 100%; height: auto; }
+    main, footer { width: min(68rem, calc(100% - 2.5rem)); margin-inline: auto; }
+    header { padding-block: clamp(2.5rem, 8vw, 6rem) 2rem; }
+    h1, h2 { margin: 0; line-height: 1.06; }
+    h1 { font-size: clamp(2.7rem, 7vw, 5.8rem); letter-spacing: -.055em; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -.025em; }
+    p { max-width: 69ch; }
+    .intro { color: var(--muted); font-size: 1.1rem; }
+    .version { font-variant-numeric: tabular-nums; color: var(--copper); }
+    .links { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; }
+    .primary {
+      padding: .55em .85em;
+      background: var(--copper);
+      color: #22170e;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .links a:not(.primary) { align-self: center; }
+    figure { margin: 0; }
+    figcaption { color: var(--muted); padding-top: .65rem; font-size: .92rem; }
+    .hero { border-block: 1px solid var(--line); margin-bottom: 2.5rem; }
+    section { padding-block: 1.6rem; border-top: 1px solid var(--line); }
+    .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .gallery img { width: 100%; }
+    footer { padding-block: 1.5rem 3rem; border-top: 1px solid var(--line); color: var(--muted); }
+    @media (max-width: 42rem) {
+      .gallery { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Iron Chests</h1>
+      <p class="intro">Eleven chest tiers for Sunrise. Upgrade a chest in place, or use a Crystal Chest to see the stacks inside.</p>
+      <p class="version">7.0.0-alpha.1 · Sunrise Dev 814d486 · Minecraft 26.3</p>
+      <nav class="links" aria-label="Project links">
+        <a class="primary" href="https://github.com/Joeypc6/IronChests-Sunrise/releases/tag/v7.0.0-alpha.1">View the alpha release</a>
+        <a href="https://github.com/Joeypc6/IronChests-Sunrise">Source code</a>
+        <a href="https://joeypc6.github.io/">All Sunrise ports</a>
+      </nav>
+    </header>
+
+    <figure class="hero">
+      <img src="images/chest-tiers.png" width="2200" height="1300"
+           alt="Eleven chests rendered in Sunrise, labeled with their capacities from one to 135 slots">
+    </figure>
+
+    <section aria-labelledby="gallery">
+      <h2 id="gallery">In-game gallery</h2>
+      <div class="gallery">
+        <figure>
+          <img src="images/chest-lineup.jpg" width="2240" height="1260" loading="lazy"
+               alt="All eleven Iron Chests placed in a single row in the Sunrise display world">
+          <figcaption>All eleven tiers side by side in Sunrise Dev 814d486.</figcaption>
+        </figure>
+        <figure>
+          <img src="images/crystal-chest.jpg" width="2240" height="1260" loading="lazy"
+               alt="A Crystal Chest with gems, ingots and other items visible through the transparent case">
+          <figcaption>The Crystal Chest displays its largest stored stacks.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="alpha">
+      <h2 id="alpha">Alpha status</h2>
+      <p>The standalone gameplay suite passed 68 of 69 checks. A focused DirtChest mining retest dropped one chest and no guide book. All six save and reload checks passed.</p>
+      <p>The first Windows comparison measured an additional 0.262 ms of client CPU time per frame and 0.241 ms per server tick in an idle stockroom. Walking and opening chests measured 1.285 ms and 0.675 ms respectively. Normal-play p99 wall frame time rose by 1.565 ms. The offscreen frame cap shifted and the timed routes differed in length, so those figures are provisional and do not establish the cause of a hitch.</p>
+      <p>Crystal item rotation is opt-in. The included English and German W-guide pages require a compatible GuideME build. Published GuideME 0.1.5 does not fit this Dev build.</p>
+      <p><a href="https://github.com/Joeypc6/IronChests-Sunrise/blob/main/CHANGELOG.md">Read the full alpha notes</a></p>
+    </section>
+  </main>
+  <footer>
+    Port by Joeypc6. Original mod by cpw, maintained for GT New Horizons by Alkalus and contributors.
+    <a href="https://github.com/Joeypc6/IronChests-Sunrise/blob/main/LICENSE">GPL-3.0 license</a>
+  </footer>
+</body>
+</html>
