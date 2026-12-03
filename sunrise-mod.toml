@@ -1,6 +1,6 @@
 id = "ironchest"
 name = "Iron Chests"
-version = "7.0.0-alpha.1"
+version = "7.0.0-alpha.2"
 description = "Bigger chests in eleven tiers with in-place upgrades; the crystal chest shows its contents. A port of GTNH's Iron Chests (cpw, GPL-3.0) to Sunrise."
 authors = ["Sunrise port: Joeypc6", "cpw", "Alkalus", "GTNewHorizons"]
 api = "0.2"

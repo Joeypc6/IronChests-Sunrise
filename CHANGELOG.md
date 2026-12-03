@@ -1,3 +1,14 @@
+# 7.0.0-alpha.2
+
+Iron Chests now rejects in-place upgrades on locked containers before moving
+any items. A wooden double chest cannot be upgraded while either half is
+locked. This applies even if the player has the key. Unlocked upgrades
+still preserve their inventory.
+
+The Survival regression covers a locked single chest, an unlocked half
+paired with a locked half, and a successful upgrade after unlocking.
+This prerelease targets Sunrise Dev 814d486.
+
 # 7.0.0-alpha.1
 
 First public alpha for Minecraft 26.3 on Sunrise Dev `dev-2026-12-02-814d486`.

@@ -42,16 +42,34 @@ pub(crate) fn use_first(side: HostSide<'_>, event: &OnItemUseFirstEvent<'_>) -> 
     let level = host.level(host.dimension())?;
     let pos = event.click.pos;
     let item = item_id(&*host, event.stack)?;
-    let (slots, to, _) = plan(&*host, &item, level, pos)?;
+    let (slots, to, from) = plan(&*host, &item, level, pos)?;
     let entity = host.block_entity(level, pos)?;
+    if entity.lock(&*host).is_some_and(|lock| !lock.is_empty()) {
+        return Some(InteractionResult::Fail);
+    }
     // `numUsingPlayers > 0` (a vanilla chest's `numPlayersUsing`): no upgrade while it is open.
     if entity.viewers(&*host).is_some_and(|v| !v.is_empty()) {
         return Some(InteractionResult::Fail);
     }
+    let wooden = from == "WOOD";
+    if wooden && matches!(level.block_property(&*host, pos, "type"), Some("left" | "right")) {
+        // Vanilla opens the two halves together. Replacing one must not let the
+        // player take its contents out of a locked pair.
+        let Some(items) = level.capability(host, &ITEMS, pos, None) else {
+            return Some(InteractionResult::Fail);
+        };
+        let halves = [0, 27].map(|i| items.backing(host, i));
+        let other = halves.into_iter().flatten().find(|slot| slot.level == level && slot.pos != pos);
+        if other.and_then(|slot| host.block_entity(level, slot.pos)).is_none_or(|half| {
+            half.lock(&*host).is_some_and(|lock| !lock.is_empty())
+                || half.viewers(&*host).is_some_and(|viewers| !viewers.is_empty())
+        }) {
+            return Some(InteractionResult::Fail);
+        }
+    }
     let facing = level.block_property(&*host, pos, "facing").unwrap_or("north").to_owned();
     let target = &TIERS[to];
     let state = host.block_state_id(&format!("{}[facing={facing}]", target.block))?;
-    let wooden = tier_of(&level.block(&*host, pos)?.id(&*host)?.to_owned()).is_none();
     let original = entity.data(&*host);
     let contents: Vec<Option<ItemStack>> = if wooden {
         // A vanilla chest: its contents from its saved `Items`, then taken out of it the same way.
