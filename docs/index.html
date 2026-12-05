@@ -13,7 +13,7 @@
 </div></nav>
 <header class="hero band"><div class="wrap">
 <span class="tag">7.0.0-alpha.2 · Sunrise Dev 814d486 · Minecraft 26.3</span><h1>Iron Chests</h1><p class="lede">Eleven chest tiers for Sunrise. Upgrade a chest in place, or use a Crystal Chest to see the stacks inside.</p>
-<p class="lede"><strong>Parity: 41% of the Java mod (audited 2026-12-05).</strong> <a href="https://github.com/Joeypc6/IronChests-Sunrise/blob/main/PARITY.md">See the full audit</a></p>
+<p class="lede"><strong>Parity: 82% of the Java mod (audited 2026-12-05).</strong> <a href="https://github.com/Joeypc6/IronChests-Sunrise/blob/main/PARITY.md">See the full audit</a></p>
 <div class="cta"><a class="btn main" href="https://github.com/Joeypc6/IronChests-Sunrise/releases/tag/v7.0.0-alpha.2">View the alpha release</a><a class="btn ghost" href="https://github.com/Joeypc6/IronChests-Sunrise">Source on GitHub</a><a class="btn ghost" href="https://playsunrise.net">Get Sunrise</a></div>
 </div></header>
 <section class="band" id="features"><div class="wrap"><h2>What it adds</h2><div class="feat"><div class="card"><h3>Eleven tiers</h3><p>Upgrade an existing chest in place.</p></div><div class="card"><h3>Crystal Chests</h3><p>See the largest stored stacks through the case.</p></div></div></div></section>
@@ -36,32 +36,24 @@
     </div></section>
 <section class="band" id="release-compatibility"><div class="wrap prose"><h2>Release compatibility</h2><p class="note">7.0.0-alpha.2 · Sunrise Dev 814d486 · Minecraft 26.3</p></div></section>
 <section class="band" id="perf"><div class="wrap prose"><h2>Performance</h2>
-<p class="note">Measured 2026-12-03 on 7.0.0-alpha.1, Sunrise Dev 814d486, Windows x86-64, Core i9-10850K, RTX 5070 Ti, 32 GiB: idle stockroom with 12 chests against vanilla chests. Alpha.2 and Crystal Chest item rotation: not measured. The frame cap shifted, so these are provisional. White line: the 0.1 ms added-time budget.</p>
-<div class="meter"><div class="row"><span>Client CPU, per frame</span><span>+0.262 ms</span></div><div class="track" aria-hidden="true"><div class="fill" style="width:92.593%"></div><div class="budget" style="left:35.341%"></div></div></div><div class="meter"><div class="row"><span>Server, per tick</span><span>+0.241 ms</span></div><div class="track" aria-hidden="true"><div class="fill" style="width:85.171%"></div><div class="budget" style="left:35.341%"></div></div></div><p>The first Windows comparison measured an additional 0.262 ms of client CPU time per frame and 0.241 ms per server tick in an idle stockroom. Walking and opening chests measured 1.285 ms and 0.675 ms respectively. Normal-play p99 wall frame time rose by 1.565 ms. The offscreen frame cap shifted and the timed routes differed in length, so those figures are provisional and do not establish the cause of a hitch.</p></div></section>
+<p class="note">Measured 2026-12-03 on 7.0.0-alpha.1, Sunrise Dev 814d486, Windows x86-64, Core i9-10850K, RTX 5070 Ti, 32 GiB: idle stockroom with 12 chests against vanilla chests. The frame cap shifted, so these are provisional. White line: the 0.1 ms added-time budget.</p>
+<div class="meter"><div class="row"><span>Client CPU, per frame</span><span>+0.262 ms</span></div><div class="track" aria-hidden="true"><div class="fill" style="width:92.593%"></div><div class="budget" style="left:35.341%"></div></div></div><div class="meter"><div class="row"><span>Server, per tick</span><span>+0.241 ms</span></div><div class="track" aria-hidden="true"><div class="fill" style="width:85.171%"></div><div class="budget" style="left:35.341%"></div></div></div><p>The first Windows comparison measured an additional 0.262 ms of client CPU time per frame and 0.241 ms per server tick in an idle stockroom. Walking and opening chests measured 1.285 ms and 0.675 ms respectively. Normal-play p99 wall frame time rose by 1.565 ms. The offscreen frame cap shifted and the timed routes differed in length, so those figures are provisional and do not establish the cause of a hitch.</p><p>Crystal Chest contents, measured 2026-12-05 on the same PC and Dev 814d486 build, with the fixes now in commit <code>d9d0bbaf</code>: 190 Crystal Chests holding eight stacks each added 1.96 ms of client CPU time per frame with the stacks turning (the default, as in Java) and 1.24 ms with them still. A room with ten such chests stays near the 0.1 ms budget. Not yet measured on 7.0.0-alpha.2.</p></div></section>
 <section class="band" id="known-issues"><div class="wrap prose"><h2>Known issues</h2>
 <ul>
-<li>The closing sound plays as soon as the chest is closed, not when the lid is half shut as in Java.</li>
 <li>Cats never choose a modded chest to sit on (the <code>ocelotsSitOnChests</code> option is also absent).</li>
-<li>A placed chest cannot be rotated with a wrench.</li>
-<li>Using a wood upgrade on a naturally generated chest that was never opened loses its loot. Open it once first.</li>
-<li>The DirtChest refuses coarse dirt and podzol, which counted as dirt in 1.7.</li>
-<li>The DirtChest guide book is always in English.</li>
-<li>The Crystal Chest groups stacks slightly differently and draws a different number of item copies per stack than Java.</li>
-<li>Items inside the Crystal Chest stand still unless <code>transparentRenderSpin = true</code> (<a href="https://github.com/sunrise-org/sunrise/issues/7381">sunrise#7381</a>, not re-measured on this build).</li>
-<li>Chests and upgrades sit in their own creative tab.</li>
-<li>Setting <code>ocelotsBlockChests = false</code> may be ignored, mainly on dedicated servers, until an upgrade has been used.</li>
-<li><code>transparentRenderDistance</code> has no effect.</li>
-<li><code>blocklistUpgrades</code> blocks using an upgrade but leaves its item and the recipes in place.</li>
+<li>A placed chest cannot be turned with a wrench.</li>
+<li>Eight copper ingots around a chest make vanilla's copper chest, not the Iron Chests Copper Chest, because Minecraft 26.3 added that recipe.</li>
+<li><code>blocklistUpgrades</code> stops an upgrade and hides it, but its recipe still works.</li>
 <li>No Inventory Tweaks style sorting hook for the chest screens.</li>
 <li>Old 1.7 id remapping is not ported (1.7 worlds do not load anyway).</li>
-<li>Every tier is always registered: the four <code>enable…Chests</code> options are missing.</li>
+<li>The <code>enable…Chests</code> options hide a tier and stop its upgrades, but its items and recipes still exist.</li>
 </ul>
-<p>35 further features are in the code but not yet tested in game; they are listed in <a href="https://github.com/Joeypc6/IronChests-Sunrise/blob/main/PARITY.md">PARITY.md</a>.</p>
+<p>5 features are in the code but not yet tested in game; they are listed in <a href="https://github.com/Joeypc6/IronChests-Sunrise/blob/main/PARITY.md">PARITY.md</a>.</p>
 <p>The English and German in-game guide pages need a GuideME build that fits Dev 814d486; published GuideME 0.1.5 does not.</p>
 </div></section>
 <section class="band" id="about"><div class="wrap prose"><h2>About</h2>
 <p>A Sunrise port of GT New Horizons' Iron Chests 7.0 for Minecraft 1.7.10: eleven chest tiers, seventeen in-place upgrades, a screen sized for each tier and a Crystal Chest that shows its contents.</p>
-<p>The current release is the 7.0.0-alpha.2 prerelease, built for Sunrise Dev <code>dev-2026-12-02-814d486</code> on Minecraft 26.3.</p>
+<p>The current release is the 7.0.0-alpha.2 prerelease, built for Sunrise Dev <code>dev-2026-12-02-814d486</code> on Minecraft 26.3. The source after it closes the gaps the first audit found; it is not released yet.</p>
 <h3>Test status</h3>
 <p>The standalone gameplay suite passed 68 of 69 checks on Dev 814d486. A focused DirtChest mining retest dropped one chest and no guide book. All six save and reload checks passed. Alpha.2 stops upgrades on locked chests.</p>
 <p><a href="https://github.com/Joeypc6/IronChests-Sunrise/blob/main/CHANGELOG.md">Read the full alpha notes</a></p>
