@@ -1,3 +1,21 @@
+# 7.0.0-alpha.3
+
+Closes the differences from the Java mod found by the parity audit (see `PARITY.md`, 88%).
+
+- The enable options for the steel, silver, dark steel and netherite chests exist, with silver and dark
+  steel off by default as in Java. A disabled tier and its upgrades leave the creative inventory, its
+  upgrades stop working and its recipes are not loaded. `blocklistUpgrades` also removes the recipe.
+- Chests appear in the functional blocks tab and upgrades in ingredients.
+- Upgrading a generated chest that was never opened keeps its loot.
+- Upgrading one half of a double chest leaves the other half a single chest.
+- The DirtChest takes coarse dirt and podzol, which counted as dirt in 1.7.
+- The close sound plays when the lid is half shut.
+- Crystal Chest stacks are merged as in Java, turn by default again, and hide beyond
+  `transparentRenderDistance`.
+- The DirtChest guide book's pages follow the reader's language.
+- A structure that places a chest turns its facing.
+- `tests/ingame-audit.sh` drives the in-game audit.
+
 # 7.0.0-alpha.2
 
 Iron Chests now rejects in-place upgrades on locked containers before moving

@@ -1,0 +1,10 @@
+[general]
+ocelotsBlockChests = false
+transparentRenderInside = false
+transparentRenderDistance = 128.0
+transparentRenderSpin = false
+enableSteelChests = true
+enableSilverChests = true
+enableDarkSteelChests = true
+enableNetheriteChests = false
+blocklistUpgrades = ["IRON:GOLD"]

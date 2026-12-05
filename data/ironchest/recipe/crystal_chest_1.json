@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ironchest:enabled",
+      "tier": "CRYSTAL"
+    },
+    {
+      "type": "ironchest:enabled",
+      "tier": "OBSIDIAN"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {

@@ -58,6 +58,11 @@ pub(crate) fn tier_of(id: &str) -> Option<usize> {
 }
 
 impl Tier {
+    /// The Java enum name, for the config's enable switches.
+    pub fn block_name(&self) -> &'static str {
+        self.name
+    }
+
     /// `IronChestType.isTransparent`: the crystal chest shows its contents.
     pub fn transparent(&self) -> bool {
         self.name == "CRYSTAL"
@@ -108,6 +113,24 @@ pub(crate) const UPGRADES: [(&str, usize, usize); 17] = [
     ("ironchest:iron_silver_upgrade", 0, 10),
 ];
 
+/// The Java name of a source tier (`WOOD` for vanilla's chests).
+pub(crate) fn name_of(tier: usize) -> &'static str {
+    if tier == WOOD { "WOOD" } else { TIERS[tier].name }
+}
+
+/// `ForgeDirection.getRotation(UP)` / `Rotation.rotate`: a horizontal facing turned by a structure's rotation.
+pub(crate) fn turn_facing(facing: &str, rotation: mod_api::StructureRotation) -> &'static str {
+    const ORDER: [&str; 4] = ["north", "east", "south", "west"];
+    let i = ORDER.iter().position(|f| *f == facing).unwrap_or(0);
+    let by = match rotation {
+        mod_api::StructureRotation::Clockwise90 => 1,
+        mod_api::StructureRotation::Clockwise180 => 2,
+        mod_api::StructureRotation::Counterclockwise90 => 3,
+        _ => 0,
+    };
+    ORDER[(i + by) % 4]
+}
+
 pub(crate) fn upgrade_of(item: &str) -> Option<(usize, usize)> {
     UPGRADES.iter().find(|u| u.0 == item).map(|u| (u.1, u.2))
 }
@@ -145,5 +168,7 @@ mod tests {
         assert_eq!(upgrade_of("ironchest:wood_iron_upgrade"), Some((WOOD, 0)));
         assert_eq!(tier_of("ironchest:crystal_chest"), Some(CRYSTAL));
         assert_eq!(tier_of("ironchest:dirt_chest"), Some(DIRT));
+        assert_eq!(turn_facing("north", mod_api::StructureRotation::Clockwise90), "east");
+        assert_eq!(turn_facing("west", mod_api::StructureRotation::Clockwise180), "east");
     }
 }

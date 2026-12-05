@@ -8,7 +8,7 @@
 
 ![Crystal Chest close-up with stored items visible through the case](docs/images/crystal-chest.jpg)
 
-**7.0.0-alpha.1** targets Sunrise Dev `dev-2026-12-02-814d486` on Minecraft 26.3.
+**7.0.0-alpha.3** targets Sunrise Dev `dev-2026-12-02-814d486` on Minecraft 26.3.
 See [alpha notes](CHANGELOG.md) for the test results, provisional performance measurements
 and compatibility gaps.
 
@@ -43,13 +43,12 @@ the original. See `LICENSE` and `NOTICE`.
 - Hoppers, pipes and comparators work with every chest.
 - The original's recipes.
 - Options in `config/ironchest.toml`: `ocelotsBlockChests`, `transparentRenderInside`, `transparentRenderDistance`,
-  `blocklistUpgrades` (as the original), and `transparentRenderSpin`. The displayed crystal-chest
-  stacks stay still by default, and turning is opt-in pending a current-build rotation benchmark.
+  `enableSteelChests`, `enableSilverChests`, `enableDarkSteelChests`, `enableNetheriteChests` and
+  `blocklistUpgrades` (as the original), and `transparentRenderSpin` (`false` keeps the crystal chest's stacks still).
 - English and German W-guide pages are included. W access requires a GuideME build compatible
   with Dev 814d486. Published GuideME 0.1.5 does not fit this build.
 
-Differences from the original: every tier is always registered (the original's enable switches don't apply), and the
-copper chest's id is `ironchest:copperchest`.
+Differences from the original are listed in [PARITY.md](PARITY.md); the copper chest's id is `ironchest:copperchest`.
 
 ## Layout
 

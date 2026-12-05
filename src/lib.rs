@@ -22,12 +22,31 @@ mod upgrade;
 use mod_api::*;
 use std::sync::{Arc, OnceLock};
 
-/// `minecraft:dirt` and the DirtChest's block, for the slot checks that have no host.
-static DIRT_KEYS: OnceLock<(ItemKey, BlockKey)> = OnceLock::new();
+/// 1.7's dirt (`Blocks.dirt` with its coarse and podzol variants) and the DirtChest's block, for the slot checks that
+/// have no host.
+static DIRT_KEYS: OnceLock<([ItemKey; 3], BlockKey)> = OnceLock::new();
+
+/// `ItemDirt` in 1.7: dirt, coarse dirt and podzol were one item.
+pub(crate) const DIRTS: [&str; 3] = ["minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol"];
 use tiers::{DIRT, TIERS, UPGRADES, tier_of};
 
 #[derive(Default)]
 struct Mod;
+
+/// `{"type": "ironchest:enabled", "tier": "STEEL"}` or `{"type": "ironchest:enabled", "from": "IRON", "to": "GOLD"}`.
+struct Enabled(std::path::PathBuf);
+
+impl LoadCondition for Enabled {
+    fn test(&self, args: &serde_json::Value) -> Result<bool, ConditionError> {
+        let cfg = config::read_at(&self.0);
+        let field = |k: &str| args.get(k).and_then(|v| v.as_str());
+        match (field("tier"), field("from"), field("to")) {
+            (Some(t), _, _) => Ok(cfg.tier_enabled(t)),
+            (None, Some(f), Some(t)) => Ok(cfg.upgrade_enabled(f, t)),
+            _ => Err(ConditionError::new("ironchest:enabled needs `tier`, or `from` and `to`")),
+        }
+    }
+}
 
 /// The chests' Part: the block, its block entity and its item.
 pub(crate) struct Chest;
@@ -54,7 +73,11 @@ fn container(tier: usize) -> ModContainer {
 
 #[mod_api::sunrise_mod]
 impl Hooks for Mod {
-    fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+    fn register(&self, r: &mut dyn Registrar, cx: &RegistrationContext) {
+        // `IronChestType.isEnabled` / `ChestChangerType.isAllowed`: a disabled tier's or blocklisted upgrade's
+        // recipes are not loaded, as Java registers no recipe for them.
+        let dir = cx.instance_dir().and_then(|d| d.to_path_buf()).unwrap_or_else(|| std::path::PathBuf::from("."));
+        r.register_load_condition("ironchest:enabled", Enabled(dir));
         let names: Vec<&str> = TIERS.iter().map(|t| t.block).collect();
         let kind = r.block_entity_type("chest").blocks(&names).build();
         r.block_entity_part(&kind, Chest).expect("ironchest:chest is a native block entity type");
@@ -64,7 +87,7 @@ impl Hooks for Mod {
             r.menu_part(t.block, ChestMenu);
             let _ = r.register_menu_screen(t.block, Arc::new(screen::create));
         }
-        let _ = DIRT_KEYS.set((r.item_key("minecraft:dirt"), r.block_key(TIERS[DIRT].block)));
+        let _ = DIRT_KEYS.set((DIRTS.map(|d| r.item_key(d)), r.block_key(TIERS[DIRT].block)));
         for (id, _, _) in UPGRADES {
             let item = r.item_key(id);
             r.item_part(item, Upgrade);
@@ -83,6 +106,30 @@ impl Hooks for Mod {
         if let Some(line) = host.translate(&key) {
             // 1.7 draws the lines under the name grey (`§7`).
             let _ = event.lines.push(Text::literal(line), 0xFF_AAAAAA);
+        }
+    }
+
+    /// `setCreativeTab`: the chests in the decorations' place (functional blocks), the upgrades with the other
+    /// materials (`tabMisc`), in the Java mod's order; disabled tiers and upgrades are left out.
+    fn build_creative_mode_tab_contents(&self, host: HostSide<'_>, event: &mut BuildCreativeModeTabContentsEvent<'_>) {
+        let host: &dyn Host = match &host {
+            HostSide::Server(h) => &**h,
+            HostSide::Client(c) => &**c,
+        };
+        let cfg = config::load(host);
+        let ids: Vec<&str> = match event.tab {
+            "minecraft:functional_blocks" => TIERS.iter().filter(|t| cfg.tier_enabled(t.block_name())).map(|t| t.block).collect(),
+            "minecraft:ingredients" => UPGRADES
+                .iter()
+                .filter(|(_, from, to)| cfg.upgrade_enabled(tiers::name_of(*from), TIERS[*to].name))
+                .map(|(id, _, _)| *id)
+                .collect(),
+            _ => return,
+        };
+        for id in ids {
+            if let Some(stack) = chest::stack_of(host, id) {
+                let _ = event.output.insert(CreativeTabPlacement::Last, stack, CreativeTabVisibility::Both);
+            }
         }
     }
 
@@ -149,6 +196,21 @@ impl BlockPart for Chest {
     }
 
 
+    /// The scheduled tick `viewers_changed` asks for: the lid is half shut.
+    fn tick_block(&self, level: &mut dyn LevelWriteHost, event: &mut TickBlockEvent) -> Flow {
+        chest::lid_half_shut(level, event.dimension.key().id(), [event.pos.x, event.pos.y, event.pos.z]);
+        Flow::Continue
+    }
+
+    /// `rotateBlock` / `IBlockExtension.rotate`: a structure placing a chest turns its facing.
+    fn rotate(&self, context: &dyn WorldgenHost, event: &mut RotateEvent<'_>) {
+        let Some(facing) = context.state_property(event.state, "facing") else { return };
+        let turned = tiers::turn_facing(&facing, event.rotation);
+        if let Some(state) = context.state_with_property(event.state, "facing", turned) {
+            *event.rotated = state;
+        }
+    }
+
     /// The crystal chest's shown stacks follow its contents.
     fn contents_changed(&self, host: &mut dyn ServerHost, event: &mut ContentsChangedEvent) {
         chest::contents_changed(host, event);
@@ -187,7 +249,7 @@ impl BlockEntityPart for Chest {
     /// `ValidatingSlot` for hoppers and shift-clicks: the DirtChest takes only dirt.
     fn can_place_item(&self, event: &mut CanPlaceItemEvent<'_>) -> Option<bool> {
         let (dirt, chest) = DIRT_KEYS.get()?;
-        (event.state.block() == *chest).then(|| event.stack.item() == *dirt)
+        (event.state.block() == *chest).then(|| dirt.contains(&event.stack.item()))
     }
 }
 
@@ -205,7 +267,7 @@ impl MenuPart for ChestMenu {
     fn menu_slot_rules(&self, host: &dyn Host, event: &mut MenuSlotRulesEvent<'_>) {
         if event.menu == TIERS[DIRT].block
             && event.container == MenuContainer::Main
-            && chest::item_id(host, event.stack).as_deref() != Some("minecraft:dirt")
+            && !chest::item_id(host, event.stack).is_some_and(|id| DIRTS.contains(&id.as_str()))
         {
             event.may_place = false;
         }

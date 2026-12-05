@@ -12,7 +12,7 @@ item_ids:
 
 108 Plätze (9 x 12). Hergestellt aus Glas um eine Diamant- oder Obsidiantruhe.
 
-Man sieht hinein: Die acht größten Stapel sind darin zu sehen (drehend mit `transparentRenderSpin`).
+Man sieht hinein: Die acht größten Stapel drehen sich darin.
 
 <BlockImage id="crystal_chest" scale="4" />
 

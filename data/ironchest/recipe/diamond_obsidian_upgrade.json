@@ -1,4 +1,11 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ironchest:enabled",
+      "from": "DIAMOND",
+      "to": "OBSIDIAN"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {

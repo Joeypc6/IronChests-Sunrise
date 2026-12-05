@@ -116,11 +116,20 @@ pub(crate) fn submit(host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'
     draw.model_part(&m.lid, t.sprite, 0xFF_FFFF);
     draw.model_part(&m.knob, t.sprite, 0xFF_FFFF);
     draw.pop();
-    if t.transparent() && crate::config::load(host).transparent_render_inside {
-        draw_contents(host, draw, event.entity.nbt());
+    // `TRANSPARENT_RENDER_DISTANCE`: the stacks show only this close to the camera. Block entities are drawn within
+    // 64 blocks anyway, so a shorter distance redraws the chest each frame to follow the camera.
+    let cfg = crate::config::load(host);
+    let mut follow_camera = false;
+    if t.transparent() && cfg.transparent_render_inside {
+        let cam = draw.view().camera.position;
+        let d2: f64 = (0..3).map(|i| (cam[i] - f64::from(event.pos[i]) - 0.5).powi(2)).sum();
+        follow_camera = cfg.transparent_render_distance < 64.0;
+        if d2 < cfg.transparent_render_distance * cfg.transparent_render_distance {
+            draw_contents(host, draw, event.entity.nbt());
+        }
     }
     // At rest, the draw is kept until the chest changes (its open count or its shown stacks).
-    if lid == 0.0 || lid == 1.0 {
+    if (lid == 0.0 || lid == 1.0) && !follow_camera {
         draw.keep();
     }
 }
@@ -132,8 +141,7 @@ fn draw_contents(host: &dyn ClientHost, draw: &mut dyn BlockEntityDrawContext, n
     if stacks.iter().all(Option::is_none) {
         return;
     }
-    // Turning every shown stack costs ~12 µs a stack a frame (the engine re-poses each spun part); still, a stack
-    // costs ~2 µs. So they stand still unless `transparentRenderSpin` asks for Java's turning.
+    // Java's turning (`transparentRenderSpin`, on by default); still stacks are drawn instanced and cost a little less.
     let spin = crate::config::load(host).transparent_render_spin;
     let (mut shift, scale) = if stacks.get(1).is_none_or(Option::is_none) { (8usize, 0.85f32) } else { (0, 0.70) };
     for (i, stack) in stacks.iter().enumerate() {

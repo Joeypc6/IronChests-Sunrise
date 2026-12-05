@@ -4,13 +4,17 @@
 use mod_api::*;
 use std::sync::OnceLock;
 
-#[allow(dead_code)] // transparent_render_distance: block entities draw within the game's 64 blocks anyway
 pub(crate) struct Config {
     pub ocelots_block_chests: bool,
     pub transparent_render_inside: bool,
     pub transparent_render_distance: f64,
-    /// Port option: the crystal chest's stacks turn as in Java (costs ~6x more per frame than still stacks).
+    /// The crystal chest's stacks turn as in Java; `false` keeps them still.
     pub transparent_render_spin: bool,
+    /// `enableSteelChests`, `enableSilverChests`, `enableDarkSteelChests`, `enableNetheriteChests`.
+    pub enable_steel: bool,
+    pub enable_silver: bool,
+    pub enable_dark_steel: bool,
+    pub enable_netherite: bool,
     /// `blocklistUpgrades`: `SOURCE:TARGET` pairs of tier names an upgrade item won't do.
     pub blocklist_upgrades: Vec<String>,
 }
@@ -26,9 +30,17 @@ ocelotsBlockChests = true
 transparentRenderInside = true
 # Maximum distance from a transparent chest, after which its contents will stop being displayed.
 transparentRenderDistance = 128.0
-# Whether the crystal chest's stacks turn, as in Java. Off by default: turning costs about 12 microseconds per shown
-# stack per frame (still stacks about 2), which adds up with many crystal chests in view.
-transparentRenderSpin = false
+# Whether the crystal chest's stacks turn, as in Java. false keeps them still, which costs a little less with many
+# crystal chests in view.
+transparentRenderSpin = true
+# Enables the steel chest.
+enableSteelChests = true
+# Enables the silver chest.
+enableSilverChests = false
+# Enables the dark steel chest.
+enableDarkSteelChests = false
+# Enables the netherite chest.
+enableNetheriteChests = true
 # Disallowed upgrades, e.g. [\"IRON:GOLD\"].
 blocklistUpgrades = []
 ";
@@ -38,6 +50,15 @@ static CONFIG: OnceLock<Config> = OnceLock::new();
 /// The options, read on first use with a host.
 pub(crate) fn load(host: &dyn Host) -> &'static Config {
     CONFIG.get_or_init(|| parse(&read(host)))
+}
+
+/// The config file read straight from `dir/config` (load conditions run before any host exists).
+pub(crate) fn read_at(dir: &std::path::Path) -> Config {
+    parse(&std::fs::read_to_string(dir.join("config").join(FILE)).unwrap_or_else(|_| DEFAULT.to_owned()))
+}
+
+pub(crate) fn current_or_default() -> Option<&'static Config> {
+    CONFIG.get()
 }
 
 fn current() -> Option<&'static Config> {
@@ -50,6 +71,24 @@ pub(crate) fn ocelots_block_chests() -> bool {
 
 pub(crate) fn upgrade_blocked(from: &str, to: &str) -> bool {
     current().is_some_and(|c| c.blocklist_upgrades.iter().any(|b| b == &format!("{from}:{to}")))
+}
+
+impl Config {
+    /// `IronChestType.isEnabled`.
+    pub fn tier_enabled(&self, name: &str) -> bool {
+        match name {
+            "STEEL" => self.enable_steel,
+            "SILVER" => self.enable_silver,
+            "DARKSTEEL" => self.enable_dark_steel,
+            "NETHERITE" => self.enable_netherite,
+            _ => true,
+        }
+    }
+
+    /// `ChestChangerType.buildItems`: an upgrade exists when both its tiers are enabled and it isn't blocklisted.
+    pub fn upgrade_enabled(&self, from: &str, to: &str) -> bool {
+        self.tier_enabled(from) && self.tier_enabled(to) && !self.blocklist_upgrades.iter().any(|b| b == &format!("{from}:{to}"))
+    }
 }
 
 fn read(host: &dyn Host) -> String {
@@ -84,8 +123,12 @@ pub(crate) fn parse(text: &str) -> Config {
     Config {
         ocelots_block_chests: flag("ocelotsBlockChests", true),
         transparent_render_inside: flag("transparentRenderInside", true),
-        transparent_render_spin: flag("transparentRenderSpin", false),
+        transparent_render_spin: flag("transparentRenderSpin", true),
         transparent_render_distance: read("transparentRenderDistance").and_then(|v| v.parse().ok()).unwrap_or(128.0),
+        enable_steel: flag("enableSteelChests", true),
+        enable_silver: flag("enableSilverChests", false),
+        enable_dark_steel: flag("enableDarkSteelChests", false),
+        enable_netherite: flag("enableNetheriteChests", true),
         blocklist_upgrades: list,
     }
 }
@@ -109,9 +152,11 @@ mod tests {
         let c = parse(DEFAULT);
         assert!(c.ocelots_block_chests && c.transparent_render_inside);
         assert_eq!(c.transparent_render_distance, 128.0);
-        assert!(!c.transparent_render_spin);
-        assert!(parse("transparentRenderSpin = true").transparent_render_spin);
+        assert!(c.transparent_render_spin);
+        assert!(!parse("transparentRenderSpin = false").transparent_render_spin);
         assert!(c.blocklist_upgrades.is_empty());
+        assert!(c.tier_enabled("STEEL") && !c.tier_enabled("SILVER") && !c.tier_enabled("DARKSTEEL") && c.tier_enabled("NETHERITE"));
+        assert!(c.upgrade_enabled("IRON", "GOLD") && !c.upgrade_enabled("IRON", "SILVER"));
         let c = parse("blocklistUpgrades = [\"IRON:GOLD\", \"COPPER:IRON\"]");
         assert_eq!(c.blocklist_upgrades, vec!["IRON:GOLD".to_owned(), "COPPER:IRON".to_owned()]);
     }

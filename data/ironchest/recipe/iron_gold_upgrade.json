@@ -1,4 +1,11 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ironchest:enabled",
+      "from": "IRON",
+      "to": "GOLD"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {

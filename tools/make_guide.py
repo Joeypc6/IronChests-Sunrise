@@ -31,8 +31,8 @@ CHESTS = [
      ["gold_diamond_upgrade"], ["diamond_crystal_upgrade", "diamond_obsidian_upgrade", "diamond_dark_steel_upgrade"], "", ""),
     ("crystal_chest", "Crystal Chest", "Kristalltruhe", 108, "9 x 12", "glass around a diamond or obsidian chest", "Glas um eine Diamant- oder Obsidiantruhe",
      ["diamond_crystal_upgrade"], ["crystal_dark_steel_upgrade"],
-     "You can see into it: its eight biggest stacks are shown inside (turning, with `transparentRenderSpin`).",
-     "Man sieht hinein: Die acht größten Stapel sind darin zu sehen (drehend mit `transparentRenderSpin`)."),
+     "You can see into it: its eight biggest stacks turn inside it.",
+     "Man sieht hinein: Die acht größten Stapel drehen sich darin."),
     ("obsidian_chest", "Obsidian Chest", "Obsidiantruhe", 108, "9 x 12", "obsidian around a diamond or crystal chest", "Obsidian um eine Diamant- oder Kristalltruhe",
      ["diamond_obsidian_upgrade"], ["obsidian_netherite_upgrade", "obsidian_dark_steel_upgrade"],
      "**Blast proof**: no explosion breaks it.", "**Explosionsfest**: Keine Explosion zerstört sie."),
@@ -165,8 +165,7 @@ comparator reads how full it is.
 - `ocelotsBlockChests` (true): a cat sitting on a chest keeps it shut.
 - `transparentRenderInside` (true): the crystal chest shows its contents.
 - `transparentRenderDistance` (128): how far away they are shown, in blocks.
-- `transparentRenderSpin` (false): the shown stacks turn, as in the original. Off by default because turning costs
-  more with many crystal chests in view.
+- `transparentRenderSpin` (true): the shown stacks turn, as in the original; `false` keeps them still.
 - `blocklistUpgrades` ([]): upgrades that won't work, as `"IRON:GOLD"`.
 """, parent="index.md", position=220, icon="minecraft:writable_book")
 
@@ -243,8 +242,7 @@ heraus, und ein Komparator misst, wie voll sie ist.
 - `ocelotsBlockChests` (true): Eine sitzende Katze hält die Truhe zu.
 - `transparentRenderInside` (true): Die Kristalltruhe zeigt ihren Inhalt.
 - `transparentRenderDistance` (128): wie weit er zu sehen ist, in Blöcken.
-- `transparentRenderSpin` (false): Die gezeigten Stapel drehen sich wie im Original. Standardmäßig aus, weil das Drehen
-  mit vielen Kristalltruhen in Sicht mehr kostet.
+- `transparentRenderSpin` (true): Die gezeigten Stapel drehen sich wie im Original; `false` hält sie still.
 - `blocklistUpgrades` ([]): Upgrades, die nicht gehen, als `"IRON:GOLD"`.
 """, parent="index.md", position=220, icon="minecraft:writable_book")
 

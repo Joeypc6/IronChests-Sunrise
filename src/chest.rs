@@ -67,6 +67,7 @@ fn cat_sitting_on(host: &dyn Host, level: LevelRef, pos: Pos) -> bool {
 /// `onBlockActivated` on the server: nothing opens under a solid block (`isSideSolid(DOWN)` above) or under a sitting
 /// cat; otherwise the tier's menu opens.
 pub(crate) fn use_chest(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<InteractionResult> {
+    crate::config::load(&*host);
     let level = level_of(&*host, host.dimension())?;
     let pos = click.pos;
     let above = [pos[0], pos[1] + 1, pos[2]];
@@ -101,20 +102,58 @@ pub(crate) fn viewers_changed(host: &mut dyn ServerHost, event: &ModContainerVie
     data.insert(java("open"), Tag::Byte(i8::from(open)));
     let _ = entity.merge_data_quiet(host, data);
     let _ = entity.sync(host);
-    let sound = if open { "minecraft:block.chest.open" } else { "minecraft:block.chest.close" };
+    let key = (event.dimension.to_owned(), pos);
+    if open {
+        closing().remove(&key);
+        play_chest_sound(host, level, pos, "minecraft:block.chest.open");
+    } else if let Some(block) = level.block(&*host, pos) {
+        closing().insert(key);
+        // `random.chestclosed` plays as the lid falls below half open: 0.1 a tick from fully open, 6 ticks.
+        let _ = level.schedule_block_tick(host, pos, block, LID_HALF_SHUT_TICKS, TickPriority::Normal);
+    }
+}
+
+/// Ticks from fully open until `lidAngle < 0.5`.
+pub(crate) const LID_HALF_SHUT_TICKS: i32 = 6;
+
+fn play_chest_sound(host: &mut dyn ServerHost, level: LevelRef, pos: Pos, sound: &str) {
     let at = [f64::from(pos[0]) + 0.5, f64::from(pos[1]) + 0.5, f64::from(pos[2]) + 0.5];
     // `rand.nextFloat() * 0.1F + 0.9F`
-    let pitch = 0.9 + 0.1 * (((pos[0] ^ pos[2].rotate_left(7) ^ event.viewers as i32) as u32 % 1000) as f32 / 1000.0);
+    let pitch = 0.9 + 0.1 * (((pos[0] ^ pos[2].rotate_left(7)) as u32 % 1000) as f32 / 1000.0);
     let _ = level.play_sound(host, sound, at, SoundSource::Blocks, 0.5, pitch, None);
+}
+
+/// Chests whose last viewer left and whose lid is still falling.
+fn closing() -> std::sync::MutexGuard<'static, std::collections::HashSet<(String, Pos)>> {
+    static CLOSING: std::sync::LazyLock<std::sync::Mutex<std::collections::HashSet<(String, Pos)>>> =
+        std::sync::LazyLock::new(Default::default);
+    CLOSING.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// The scheduled tick after the last viewer left: the close sound, unless someone opened it again.
+pub(crate) fn lid_half_shut(level: &mut dyn LevelWriteHost, dimension: &str, pos: Pos) {
+    if !closing().remove(&(dimension.to_owned(), pos)) {
+        return;
+    }
+    let at = [f64::from(pos[0]) + 0.5, f64::from(pos[1]) + 0.5, f64::from(pos[2]) + 0.5];
+    let pitch = 0.9 + 0.1 * (((pos[0] ^ pos[2].rotate_left(7)) as u32 % 1000) as f32 / 1000.0);
+    let _ = level.play_sound("minecraft:block.chest.close", at, SoundSource::Blocks, 0.5, pitch);
+}
+
+/// A count-one stack of item `id`.
+pub(crate) fn stack_of(host: &dyn Host, id: &str) -> Option<ItemStack> {
+    let key = host.item_keys().into_iter().find(|k| k.id(host) == Some(id))?;
+    Some(ItemStack::of(key))
 }
 
 // ---- The crystal chest's shown stacks
 
-/// `sortTopStacks`: the contents merged by item (`isItemEqual`), biggest first, the first eight.
+/// `sortTopStacks`: the contents merged by item and damage (`isItemEqual`, other data ignored), biggest first, the
+/// first eight.
 pub(crate) fn sort_top(stacks: &[ItemStack]) -> Vec<ItemStack> {
     let mut merged: Vec<ItemStack> = Vec::new();
     for s in stacks {
-        if let Some(m) = merged.iter_mut().find(|m| m.same_item(s) && m.same_components(s)) {
+        if let Some(m) = merged.iter_mut().find(|m| m.same_item(s) && m.damage() == s.damage()) {
             let _ = m.grow(s.count());
         } else {
             merged.push(s.clone());
@@ -167,7 +206,17 @@ pub(crate) fn guide_book(host: &dyn Host) -> Option<ItemStack> {
     let mut book = Compound::new();
     book.insert(java("title"), filterable(crate::config::BOOK_TITLE));
     book.insert(java("author"), Tag::String(java("cpw")));
-    book.insert(java("pages"), Tag::List(crate::config::BOOK_PAGES.iter().map(|p| filterable(p)).collect()));
+    // `StatCollector.translateToLocal`: the pages in the reader's language (the title stays English, as a dedicated
+    // server wrote it).
+    let page = |n: usize| {
+        let mut text = Compound::new();
+        text.insert(java("translate"), Tag::String(java(&format!("book.ironchest.dirtchest9000.page{n}"))));
+        text.insert(java("fallback"), Tag::String(java(crate::config::BOOK_PAGES[n - 1])));
+        let mut c = Compound::new();
+        c.insert(java("raw"), Tag::Compound(text));
+        Tag::Compound(c)
+    };
+    book.insert(java("pages"), Tag::List((1..=crate::config::BOOK_PAGES.len()).map(page).collect()));
     let mut patch = Compound::new();
     patch.insert(java("minecraft:written_book_content"), Tag::Compound(book));
     stack.apply_components(&patch).ok()?;

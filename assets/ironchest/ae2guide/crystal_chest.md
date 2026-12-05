@@ -12,7 +12,7 @@ item_ids:
 
 108 slots (9 x 12). Craft it from glass around a diamond or obsidian chest.
 
-You can see into it: its eight biggest stacks are shown inside (turning, with `transparentRenderSpin`).
+You can see into it: its eight biggest stacks turn inside it.
 
 <BlockImage id="crystal_chest" scale="4" />
 

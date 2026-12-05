@@ -287,14 +287,20 @@ def main():
         write(f"{a}/items/{iid}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/{iid}"}})
         copy(f"textures/items/{tex}.png", f"{a}/textures/item/{iid}.png")
     # Creative tab: the chests (Decorations in 1.7) then the upgrades (Misc), in the Java mod's order.
-    write(f"{dt}/sunrise/creative_tab/chests.json", {
-        "title": f"itemGroup.{ID}.chests",
-        "icon": f"{ID}:iron_chest",
-        "items": [f"{ID}:{b}" for b in block_ids] + [f"{ID}:{u[1]}" for u in UPGRADES],
-    })
+    # Creative tabs: the code puts the chests in functional blocks and the upgrades in ingredients (build_creative_mode_tab_contents).
     # Recipes
+    # `IronChestType.isEnabled` / `ChestChangerType.isAllowed`: each recipe loads only while its tiers are enabled
+    # (the `ironchest:enabled` load condition the code registers reads config/ironchest.toml).
+    names = {f"{ID}:{t[1]}": t[0] for t in TYPES}
+    ups = {f"{ID}:{u[1]}": (u[2], u[3]) for u in UPGRADES}
     for rid, r in {**chest_recipes(), **upgrade_recipes()}.items():
-        write(f"{dt}/recipe/{rid}.json", r)
+        res = r["result"]["id"]
+        if res in ups:
+            conds = [{"type": "ironchest:enabled", "from": ups[res][0], "to": ups[res][1]}]
+        else:
+            conds = [{"type": "ironchest:enabled", "tier": names[res]}]
+            conds += [{"type": "ironchest:enabled", "tier": names[v]} for v in r["key"].values() if v in names]
+        write(f"{dt}/recipe/{rid}.json", {"neoforge:conditions": conds, **r})
     # Tags
     write(f"data/minecraft/tags/block/mineable/pickaxe.json", {"replace": False, "values": [f"{ID}:{b}" for b in block_ids]})
     for path, members in C_TAGS.items():

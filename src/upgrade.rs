@@ -22,7 +22,9 @@ fn plan(host: &dyn Host, item: &str, level: LevelRef, pos: Pos) -> Option<(usize
         }
         (TIERS[from].size, TIERS[from].name)
     };
-    if crate::config::upgrade_blocked(from_name, TIERS[to].name) {
+    if crate::config::upgrade_blocked(from_name, TIERS[to].name)
+        || crate::config::current_or_default().is_some_and(|c| !c.upgrade_enabled(from_name, TIERS[to].name))
+    {
         return None;
     }
     Some((slots, to, from_name))
@@ -55,21 +57,25 @@ pub(crate) fn use_first(side: HostSide<'_>, event: &OnItemUseFirstEvent<'_>) -> 
     if wooden && matches!(level.block_property(&*host, pos, "type"), Some("left" | "right")) {
         // Vanilla opens the two halves together. Replacing one must not let the
         // player take its contents out of a locked pair.
-        let Some(items) = level.capability(host, &ITEMS, pos, None) else {
-            return Some(InteractionResult::Fail);
-        };
-        let halves = [0, 27].map(|i| items.backing(host, i));
-        let other = halves.into_iter().flatten().find(|slot| slot.level == level && slot.pos != pos);
-        if other.and_then(|slot| host.block_entity(level, slot.pos)).is_none_or(|half| {
+        // `TileEntityChest`: only this half's 27 slots move; the partner stays a chest. A partner that can't be found
+        // isn't locked.
+        let other = level.capability(host, &ITEMS, pos, None).and_then(|items| {
+            [0, 27].map(|i| items.backing(host, i)).into_iter().flatten().find(|slot| slot.level == level && slot.pos != pos)
+        });
+        if other.and_then(|slot| host.block_entity(level, slot.pos)).is_some_and(|half| {
             half.lock(&*host).is_some_and(|lock| !lock.is_empty())
                 || half.viewers(&*host).is_some_and(|viewers| !viewers.is_empty())
         }) {
             return Some(InteractionResult::Fail);
         }
     }
+    // The other half of a vanilla double chest, which becomes a single chest again (`checkForAdjacentChests`).
+    let partner = if wooden { double_partner(&*host, level, pos) } else { None };
     let facing = level.block_property(&*host, pos, "facing").unwrap_or("north").to_owned();
     let target = &TIERS[to];
     let state = host.block_state_id(&format!("{}[facing={facing}]", target.block))?;
+    // A generated chest that was never opened still holds a loot table: fill it first, as opening it would.
+    let _ = entity.unpack_loot_table(host);
     let original = entity.data(&*host);
     let contents: Vec<Option<ItemStack>> = if wooden {
         // A vanilla chest: its contents from its saved `Items`, then taken out of it the same way.
@@ -125,6 +131,9 @@ pub(crate) fn use_first(side: HostSide<'_>, event: &OnItemUseFirstEvent<'_>) -> 
         });
         return Some(InteractionResult::Fail);
     }
+    if let Some(other) = partner {
+        let _ = level.set_block_property(host, other, "type", "single", BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS);
+    }
     let Some(new_entity) = host.block_entity(level, pos) else { return Some(InteractionResult::Fail) };
     let keep = target.size.min(slots);
     let _ = host.transaction(|host, tx| {
@@ -145,4 +154,20 @@ pub(crate) fn use_first(side: HostSide<'_>, event: &OnItemUseFirstEvent<'_>) -> 
         let _ = LivingRef::new(player.entity()).set_hand_item(host, event.click.hand, None);
     }
     Some(InteractionResult::SuccessServer)
+}
+
+/// Where the other half of the double chest at `pos` is (`ChestBlock.getConnectedDirection`: `type=left` joins its
+/// facing turned clockwise, `type=right` turned counterclockwise).
+fn double_partner(host: &dyn Host, level: LevelRef, pos: Pos) -> Option<Pos> {
+    const CLOCKWISE: [(&str, [i32; 2]); 4] = [("north", [1, 0]), ("east", [0, 1]), ("south", [-1, 0]), ("west", [0, -1])];
+    let facing = level.block_property(host, pos, "facing")?;
+    let cw = CLOCKWISE.iter().find(|(f, _)| *f == facing)?.1;
+    let d = match level.block_property(host, pos, "type")? {
+        "left" => cw,
+        "right" => [-cw[0], -cw[1]],
+        _ => return None,
+    };
+    let other = [pos[0] + d[0], pos[1], pos[2] + d[1]];
+    let block = level.block(host, other)?.id(host)?.to_owned();
+    is_wooden_chest(&block).then_some(other)
 }
